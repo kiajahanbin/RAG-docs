@@ -1,12 +1,12 @@
-# Danasand — دستیار اسناد فارسی
+# Danasand — Persian Document AI
 
-سامانهٔ چندسازمانی برای پردازش اسناد، OCR فارسی، جست‌وجوی لغوی و برداری، گفتگو با استناد، خلاصه‌سازی و مقایسه. تنظیم اتصال‌های AI، مدل هر کاربرد و ترتیب جایگزینی ارائه‌دهندگان در پنل مدیر کل انجام می‌شود.
+A multi-tenant platform for document processing, Persian OCR, lexical and vector search, source-cited conversations, summarization, and document comparison. Platform administrators can configure AI connections, assign models to each operation, and set provider failover priorities.
 
-**وضعیت:** قابل اجرای محلی؛ پذیرش نهایی تولید و پایلوت انسانی هنوز کامل نیست. گزارش‌های تاریخ‌دار در `docs/` شواهد توسعه‌اند، نه تضمین کیفیت یا ظرفیت تولید. [محدودیت‌ها](docs/limitations.md) و [ارزیابی hybrid](docs/quality-hybrid-20261207.md).
+**Status:** Available for local deployment. Production acceptance and the human usability pilot are not yet complete. Dated reports in `docs/` record development evidence; they do not guarantee production quality or capacity. See [limitations](docs/limitations.md) and the [hybrid evaluation report](docs/quality-hybrid-20261207.md).
 
-## اجرای سریع در Windows / PowerShell
+## Quick start: Windows / PowerShell
 
-پیش‌نیازها: Git، Python 3.14 با دستور `python`، Docker Desktop روشن با Linux containers و Compose v2، اینترنت برای دریافت تصاویر و وابستگی‌ها. پورت‌های محلی ۸۰۰۰ و ۵۵۴۳۲ باید آزاد باشند. کلید AI برای اجرای پایه لازم نیست.
+Prerequisites: Git, Python 3.14 available as `python`, Docker Desktop running Linux containers with Compose v2, and internet access to download images and dependencies. Local ports 8000 and 55432 must be available. An AI API key is not required for the basic installation.
 
 ```powershell
 git clone https://github.com/kiajahanbin/RAG-docs.git
@@ -14,38 +14,38 @@ cd RAG-docs
 ./scripts/start-local.ps1
 ```
 
-اسکریپت محیط مجازی و وابستگی‌های قفل‌شده را نصب می‌کند، رازهای محلیِ خالی را می‌سازد، PostgreSQL/Redis و نقش‌های محدود دیتابیس را آماده می‌کند، migrationها و سرویس‌ها را اجرا می‌کند و مبدل را با Scheduled Task به نام `DanasandLocalConverter` فعال می‌کند. رمزها و داده‌های موجود جایگزین نمی‌شوند. اگر سیاست PowerShell مانع اجرای فایل شد، در همان ترمینال اجرا کنید:
+The script creates a virtual environment, installs pinned dependencies, generates missing local secrets, provisions PostgreSQL/Redis and restricted database roles, applies migrations, and starts the services. It also registers the document converter as a Windows scheduled task named `DanasandLocalConverter`. Existing secrets and data are preserved. If PowerShell blocks script execution, run the following in the same terminal:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ./scripts/start-local.ps1
 ```
 
-روی دیتابیس خالی، حساب و سازمان خود را تعاملی بسازید:
+On an empty database, create your account and organization interactively:
 
 ```powershell
 docker compose --env-file .env run --rm migration python manage.py bootstrap_admin
 ```
 
-برنامه: **http://127.0.0.1:8000**. حساب یا رمز پیش‌فرض وجود ندارد. ابتدا MFA را در بخش امنیت حساب فعال کنید. سپس برای دسترسی به مدیریت کل، `YOUR_USERNAME` را جایگزین کنید:
+Open **http://127.0.0.1:8000**. There is no default account or password. Enroll in MFA through account security first. Then grant platform administration access, replacing `YOUR_USERNAME` with your account name:
 
 ```powershell
 docker compose --env-file .env run --rm migration python manage.py set_supervisor YOUR_USERNAME
 ```
 
-**[راهنمای اجرای فارسی و فعال‌سازی AI](docs/setup-fa.md)**
+**[Detailed setup and AI activation guide (Persian)](docs/setup-fa.md)**
 
-## اتصال هوش مصنوعی
+## AI connections
 
-AI پیش‌فرض خاموش است. در `.env` مدل‌های مسیر، allowlist و قابلیت‌های موردنیاز را تنظیم کنید و سرویس‌های برنامه را بازسازی کنید. کلید خودتان را در **`/supervisor/ai-connections/`** وارد کنید و برای هر کاربرد آزمون اتصال بگیرید. گفتگو، embedding و rerank مستقل‌اند؛ OCR از Tesseract در مبدل محلی استفاده می‌کند.
+AI is disabled by default. Configure logical model identifiers, model allowlists, and the required feature flags in `.env`, then recreate the application services. Enter your own API key at **`/supervisor/ai-connections/`** and test each selected operation. Chat, embeddings, and reranking are configured independently. OCR uses Tesseract in the local converter.
 
-- [ارائه‌دهندگان، Ollama و failover](docs/ai-connections.md)
-- [کنترل هزینه](docs/ai-cost-control.md)
-- [راهنمای کاربر](docs/user-guide-fa.md) و [مدیر](docs/admin-guide-fa.md)
+- [Providers, Ollama, and failover (Persian)](docs/ai-connections.md)
+- [Cost controls (Persian)](docs/ai-cost-control.md)
+- [User guide (Persian)](docs/user-guide-fa.md) and [administrator guide (Persian)](docs/admin-guide-fa.md)
 
-## بررسی و آزمون
+## Checks and tests
 
-پس از راه‌اندازی:
+After setup, run:
 
 ```powershell
 docker compose --env-file .env config --quiet
@@ -55,12 +55,18 @@ docker compose --env-file .env run --rm migration python manage.py makemigration
 Invoke-RestMethod http://127.0.0.1:8000/health/
 ```
 
-آزمون‌ها از دیتابیس تست مجزا استفاده می‌کنند. ابزارهای ارزیابی زندهٔ AI جدا هستند و با حساب خودتان ممکن است هزینه داشته باشند.
+Tests use a separate test database. Live AI evaluation tools run separately and may incur charges on your provider account.
 
-## ساختار و محرمانگی
+## Project structure and private data
 
-`app/`: کد، migrationها، قالب‌ها، فایل‌های ایستا و مجموعه‌های ارزیابی؛ `tests/`: آزمون‌ها؛ `scripts/`: ابزارها؛ `deploy/`: تصویر مبدل؛ `docs/`: راهنما و گزارش‌های توسعه.
+| Directory | Contents |
+| --- | --- |
+| `app/` | Application code, migrations, templates, static assets, and evaluation datasets |
+| `tests/` | Automated tests |
+| `scripts/` | Setup, operations, and verification tools |
+| `deploy/` | Document converter image definition |
+| `docs/` | Guides and development reports |
 
-مخزن شامل کد کامل و قالب خالی `.env.example` است. `.env` واقعی، کلیدهای API، دیتابیس و credentialهای داخل آن، اسناد مشتری، backupها، محیط مجازی و خروجی‌های محلی منتشر نمی‌شوند. ارجاع اسناد تاریخی به `var/verification/` به شواهد محلیِ منتشرنشده اشاره دارد. فایل `.env` و به‌خصوص `SECURITY_ENCRYPTION_KEY` را برای نصب خودتان امن پشتیبان بگیرید؛ تغییر آن ممکن است داده‌های رمزگذاری‌شده را غیرقابل‌بازیابی کند.
+The repository includes the complete source code and an `.env.example` template with empty secret fields. The actual `.env`, personal API keys, databases and their stored credentials, customer documents, backups, virtual environment, and local outputs are excluded. Historical references to `var/verification/` point to local evidence that is not included in the repository. Securely back up your installation's `.env`, especially `SECURITY_ENCRYPTION_KEY`; changing that key can make encrypted data unrecoverable.
 
-Compose برای توسعهٔ محلی است. پیش از اتصال اینترنت عمومی، TLS، دامنه، ذخیره‌سازی، مدیریت رازها، پشتیبان/بازیابی، کنترل خروجی شبکه و آزمون بار محیط هدف باید تکمیل شوند. [معماری](docs/architecture.md)، [API](docs/api.md) و [چک‌لیست انتشار](docs/release-checklist.md).
+The Compose configuration is intended for local development. Before exposing the application to the public internet, complete TLS and domain configuration, storage provisioning, secret management, backup and recovery verification, outbound network controls, and load testing in the target environment. See the [architecture](docs/architecture.md), [API documentation](docs/api.md), and [release checklist](docs/release-checklist.md).
