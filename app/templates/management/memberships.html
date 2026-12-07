@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<section class="page-heading"><div><span class="eyebrow">مدیریت دسترسی</span><h1>عضویت‌های {{ account.username }}</h1><p>هر حساب می‌تواند در چند سازمان، با نقش و سطح دسترسی مستقل عضو باشد.</p></div><a class="button secondary" href="{% url 'supervisor' %}">بازگشت</a></section>
+<section class="panel"><h2>سازمان‌های فعلی</h2><div class="cards">{% for m in memberships %}<article class="membership-card"><h3>{{ m.organization.name }}</h3><p>{{ m.role.name }} · {% if m.active %}فعال{% else %}لغوشده{% endif %}{% if m.is_owner %} · مالک{% endif %}</p><a href="?organization={{ m.organization_id }}">ویرایش عضویت</a></article>{% empty %}<p>این کاربر هنوز عضو سازمانی نیست.</p>{% endfor %}</div></section>
+<section class="panel"><h2>انتخاب سازمان</h2><form method="get"><label>سازمان<select name="organization">{% for org in organizations %}<option value="{{ org.id }}" {% if selected_org.id == org.id %}selected{% endif %}>{{ org.name }}</option>{% endfor %}</select></label><button class="secondary">نمایش نقش‌ها</button></form></section>
+{% if selected_org %}<section class="panel"><h2>عضویت در {{ selected_org.name }}</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button>ذخیرهٔ عضویت</button></form></section>{% endif %}
+{% endblock %}

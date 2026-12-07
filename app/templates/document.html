@@ -1,0 +1,53 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}<section class="page-heading">
+<div>
+<span class="eyebrow">جزئیات سند</span>
+<h1>{{ document.title }}</h1>
+<p>
+<span class="badge" dir="ltr">{{ document.processing|ui_label }}</span> · نسخهٔ {{ document.current_version.number }} · {{ document.current_version.size|filesizeformat }}</p>
+</div>{% if can_download %}{% if document.processing == 'READY' %}<a class="button secondary" href="{% url 'download' organization.id document.id %}">دریافت اصل فایل</a>{% endif %}{% endif %}</section>
+<section class="panel">
+{% if can_query and document.processing == 'READY' %}<p><a class="button" href="{% url 'chat' organization.id %}?scope=selected&amp;document_ids={{ document.id }}">پرسش از این سند</a></p>{% endif %}
+<h2>محتوای استخراج‌شده</h2>{% for c in chunks %}<article class="evidence-block">
+<span class="eyebrow">{{ c.locator }}{% if c.source_kind == "ocr" %} · OCR{% endif %}</span>
+<p class="source-text">{{ c.text }}</p>
+</article>{% empty %}<div class="empty">
+<h3>متن کامل در این نما در دسترس نیست</h3>
+<p>پردازش باید تکمیل شود و مجوز خواندن کامل داشته باشید. مجوز پرسش به‌تنهایی دسترسی به فایل کامل نمی‌دهد.</p>
+</div>{% endfor %}</section>
+<section class="panel">
+<h2>وضعیت پردازش</h2><p id="document-next-step" role="status">وضعیت به‌صورت خودکار بررسی می‌شود. پس از آماده‌شدن، از «پرسش از این سند» استفاده کنید.</p>
+{% if can_correct %}<form method="post" action="{% url 'document-action' organization.id document.id %}">{% csrf_token %}<input type="hidden" name="action" value="reprocess"><button class="secondary">استخراج دوبارهٔ متن و OCR</button><p class="muted">اصل فایل حفظ می‌شود. تا پایان پردازش دوباره، سند از پرسش خارج می‌شود و پاسخ‌های قبلی پس از تغییر متن نیازمند بازبینی می‌شوند.</p></form>{% endif %}
+{% if document.current_version.extraction_stats.ocr_fallback_locations %}<div class="notice">OCR در این صفحات متن کمتری خوانده است؛ متن موجود حفظ شد و نیاز به بازبینی دارد: {{ document.current_version.extraction_stats.ocr_fallback_locations|join:'، ' }}</div>{% endif %}{% if document.current_version.extraction_stats.numeric_accuracy_unverified %}<div class="notice" role="status">اعداد و شمارهٔ مواد این نسخه نیازمند تطبیق با تصویر اصلی‌اند؛ به ارجاع صفحه رجوع کنید.</div>{% endif %}{% if document.current_version.extraction_stats %}<p>{{ document.current_version.extraction_stats.blocks }} بخش/صفحه استخراج شده؛ {{ document.current_version.extraction_stats.characters }} نویسه؛ {{ document.current_version.extraction_stats.ocr_blocks }} بخش با OCR.</p>{% if document.current_version.extraction_stats.weak_locations %}<div class="notice">متن این بخش‌ها کوتاه یا مشکوک است و باید با فایل اصلی بازبینی شود: {{ document.current_version.extraction_stats.weak_locations|join:'، ' }}</div>{% endif %}{% else %}<p class="muted">گزارش کیفیت این نسخه ثبت نشده؛ برای ارزیابی OCR از پردازش مجدد استفاده کنید.</p>{% endif %}
+<p id="document-progress" role="status" data-url="{% url 'document-status' organization.id document.id %}" data-initial="{{ document.processing }}">
+</p>{% for job in jobs %}<p>
+<span class="badge" dir="ltr">{{ job.status|ui_label }}</span> <bdi>{{ job.error_code|ui_label }}</bdi>
+</p>{% endfor %}{% if document.processing == 'QUARANTINED' %}<p class="muted">فایل در صف بررسی امنیتی و استخراج متن است. وضعیت پردازش به‌صورت خودکار تازه می‌شود.</p>{% endif %}</section>{% if can_share %}<section class="panel">
+<h2>مدیریت دسترسی</h2>
+<p class="muted">اشتراک فقط داخل همین سازمان انجام می‌شود. پرسش همراه با مجوز مشاهدهٔ شواهد محدود اعطا می‌شود.</p>
+<form method="post" action="{% url 'share' organization.id document.id %}">{% csrf_token %}
+<fieldset class="collaborator-picker"><legend>همکاران (انتخاب هم‌زمان چند نفر)</legend>
+<button type="button" class="secondary" data-check-all="user_ids">انتخاب همه / لغو همه</button>
+<div class="source-selector">{% for m in members %}<label class="check"><input type="checkbox" name="user_ids" value="{{ m.user_id }}"> <bdi>{{ m.user.username }}</bdi> · {{ m.role.name }}</label>{% endfor %}</div></fieldset>
+<fieldset>
+<legend>مجوزها</legend>
+<label class="check">
+<input type="checkbox" name="actions" value="document.query" checked> پرسش و شواهد محدود</label>
+<label class="check">
+<input type="checkbox" name="actions" value="document.read"> خواندن متن کامل</label>
+<label class="check">
+<input type="checkbox" name="actions" value="document.download"> دریافت اصل فایل</label>
+</fieldset>
+<button type="submit">اعطای دسترسی به همکاران انتخاب‌شده</button>
+</form>
+<h3>مجوزهای ثبت‌شده</h3>{% for grant in grants %}<form class="grant-row" method="post" action="{% url 'share' organization.id document.id %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ grant.user_id }}">
+<input type="hidden" name="actions" value="{{ grant.action }}">
+<input type="hidden" name="effect" value="{{ grant.effect }}">
+<input type="hidden" name="revoke" value="true">
+<bdi>{{ grant.user.username }} · {{ grant.action|ui_label }} · {{ grant.effect|ui_label }}</bdi>
+<button type="submit" class="quiet">لغو این مجوز</button>
+</form>{% empty %}<p class="muted">هیچ اشتراک مستقیمی ثبت نشده است.</p>{% endfor %}</section>{% endif %}{% if can_delete %}<section class="panel">
+<h2>نگهداری سند</h2>
+<p>پس از انتقال به سطل بازیافت، سند از جست‌وجو خارج می‌شود. اصل فایل تا پایان مهلت بازیابی حفظ می‌شود.</p>
+<form method="post" action="{% url 'trash' organization.id document.id %}">{% csrf_token %}<button class="danger" type="submit">انتقال به سطل بازیافت</button>
+</form>
+</section>{% endif %}{% include 'products/document_tools.html' %}{% include 'products/metadata.html' %}{% endblock %}

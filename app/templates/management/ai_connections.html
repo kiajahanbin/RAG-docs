@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}اتصال‌های هوش مصنوعی{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'ai-connections.css' %}?v=multi-20261128">{% endblock %}
+{% block content %}
+<header class="page-heading"><div><span class="eyebrow">AI Connections</span><h1>اتصال‌های هوش مصنوعی</h1><p>کلیدها، سلامت سرویس و ترتیب اتصال جایگزین را مدیریت کنید.</p></div><a href="{% url 'supervisor' %}">بازگشت به مدیریت کل</a></header>
+<section class="panel"><h2>مسیرهای فعلی برنامه</h2><p>گفتگو: <bdi>{{ chat_model|default:'تنظیم نشده' }}</bdi> · بردارسازی: <bdi>{{ embedding_model|default:'تنظیم نشده' }}</bdi> · رتبه‌بندی: <bdi>{{ rerank_model }}</bdi></p><p>برای هر مسیر، اتصال با عدد اولویت کمتر زودتر استفاده می‌شود. فقط اتصال فعال و آزموده‌شده وارد مسیر می‌شود؛ در هر درخواست حداکثر پنج اتصال امتحان می‌شود.</p></section>
+<section class="connection-grid" aria-label="اتصال‌های ذخیره‌شده">
+{% for item in connections %}<article class="panel connection-card">
+<header><h2>{{ item.name }}</h2><span class="connection-state {% if item.state.status == 'healthy' %}healthy{% elif item.state.status == 'failed' %}failed{% endif %}">{% if item.state.status == 'healthy' %}● آزمون/درخواست موفق{% elif item.state.status == 'failed' %}● قطع یا ناموفق{% else %}● آزموده نشده{% endif %}</span></header>
+<p>{{ item.get_operation_display }} · اولویت {{ item.priority }} · {% if item.enabled %}فعال{% else %}غیرفعال{% endif %}</p><p><bdi>{{ item.logical_model }}</bdi> ← <bdi>{{ item.remote_model }}</bdi></p><p class="connection-url"><bdi>{{ item.base_url }}</bdi></p><p>کلید: ذخیره‌شده و رمزگذاری‌شده</p>
+{% if item.state.checked_at %}<p>آخرین بررسی: {{ item.state.checked_at|date:'Y/m/d H:i:s' }}{% if item.state.error_code %} · <bdi>{{ item.state.error_code }}</bdi>{% endif %}</p>{% endif %}
+{% if item.state.cooldown_until %}<p>توقف موقت تا {{ item.state.cooldown_until|date:'H:i:s' }}</p>{% endif %}
+<div class="connection-actions"><a href="{% url 'ai-connection-edit' item.pk %}">ویرایش کلید، اولویت و وضعیت</a><form method="post" action="{% url 'ai-connection-probe' item.pk %}">{% csrf_token %}<button type="submit">آزمون اتصال و مدل</button></form></div></article>
+{% empty %}<section class="panel"><p>هنوز اتصالی ثبت نشده است. تا ثبت اتصال برای هر مسیر، تنظیمات قبلی محیط استفاده می‌شوند.</p></section>{% endfor %}
+</section>
+<section class="panel"><h2>{% if editing %}ویرایش اتصال{% else %}افزودن اتصال{% endif %}</h2><p>آزمون، یک درخواست کوتاه با متن مصنوعی می‌فرستد و ممکن است هزینه داشته باشد. سبز بودن، نتیجهٔ آخرین بررسی است و تضمین سلامت دائمی نیست.</p>
+<form method="post" class="connection-form" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form.shared_fields %}<p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</p>{% endfor %}
+<fieldset class="operation-choices"><legend>کاربردهای این اتصال</legend>{{ form.operations.errors }}{{ form.operations }}<p>یک یا چند کاربرد را انتخاب کنید و مدل هرکدام را جدا بنویسید. آدرس و کلید برای همه مشترک است.</p></fieldset>
+{% for operation,label,fields in form.operation_sections %}<fieldset class="operation-models" id="models-{{ operation }}" data-operation="{{ operation }}"><legend>{{ label }}</legend>{% for field in fields %}<p>{{ field.errors }}{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</p>{% endfor %}</fieldset>{% endfor %}
+<p>OCR فعلی با موتور محلی Tesseract اجرا می‌شود و به کلید یا مدل API جداگانه نیاز ندارد.</p>
+<p>برای GapGPT بدون مدل Cohere: کاربرد رتبه‌بندی را انتخاب کنید، روش را «رتبه‌بندی با مدل گفتگو» بگذارید و مدل آن را مثلاً <bdi>claude-sonnet-5-5</bdi> وارد کنید. این حالت درخواست گفتگو با هزینهٔ توکن جداگانه می‌فرستد؛ مدل بردارسازی <bdi>text-embedding-3-small</bdi> و بردارهای قبلی تغییر نمی‌کنند.</p>
+<button type="submit">ذخیرهٔ امن اتصال</button>{% if editing %}<a href="{% url 'ai-connections' %}">اتصال جدید</a>{% endif %}</form>
+<p>ویرایش اتصال نیاز به آزمون مجدد دارد. برای خاموش‌کردن، گزینهٔ «فعال» را بردارید. کلید قبلی هرگز به مرورگر برگردانده نمی‌شود.</p>
+<details><summary>سازگاری و کنترل هزینه</summary><p>گفتگو و embedding از API سازگار با OpenAI استفاده می‌کنند. رتبه‌بندی اختصاصی به /rerank و حالت «مدل گفتگو» به /chat/completions نیاز دارد. حالت گفتگو فقط ترتیب نتایج را پیشنهاد می‌دهد؛ کیفیت یا امتیاز کالیبرهٔ Cohere را تضمین نمی‌کند. خروجی نامعتبر کنار گذاشته می‌شود و ترتیب اولیهٔ بازیابی حفظ می‌شود. API بومی Anthropic در این فرم پشتیبانی نمی‌شود؛ برای مدل‌های آن از درگاه سازگار استفاده کنید.</p><p>پشتیبانی ارائه‌دهنده از embedding به معنی بردارساز بودن همهٔ مدل‌های آن نیست؛ مدل‌های تصویر، صوت و گفتگو را در فیلد embedding قرار ندهید. تغییر به Gemini Embedding یا مدل بردارساز دیگر به نمایهٔ مستقل نیاز دارد و با بردارهای مدل فعلی مخلوط نمی‌شود.</p><p>Ollama محلی کلید را بررسی نمی‌کند؛ مقدار ollama الزامی بودن فیلد را تأمین می‌کند و جایگزین احراز هویت شبکه نیست. در Docker ویندوز معمولاً host.docker.internal به میزبان اشاره می‌کند.</p><p>هر تلاش جایگزین ممکن است هزینه داشته باشد. با فعال‌بودن کنترل مالی، تعرفهٔ معتبر همین اتصال و بودجهٔ سازمان لازم است؛ هزینهٔ نامعلوم می‌تواند ادامه را تا تطبیق متوقف کند.</p></details></section>
+{{ presets|json_script:'ai-provider-presets' }}<script src="{% static 'ai-connections.js' %}?v=multi-20261128" defer></script>
+{% endblock %}

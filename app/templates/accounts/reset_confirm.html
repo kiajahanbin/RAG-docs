@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel login"><h1>گذرواژهٔ جدید</h1>{% if validlink %}<form method="post">{% csrf_token %}{{ form.as_p }}<button>تغییر گذرواژه</button></form>{% else %}<p>پیوند معتبر نیست یا قبلاً مصرف شده است.</p>{% endif %}</section>{% endblock %}

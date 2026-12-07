@@ -1,0 +1,11 @@
+{% if can_edit %}
+<section class="panel"><h2>ویرایش مشخصات سند</h2>
+<form method="post" action="{% url 'document-action' organization.id document.id %}">
+{% csrf_token %}<input type="hidden" name="action" value="metadata"><input type="hidden" name="revision" value="{{ document.metadata_revision }}">
+<label>عنوان<input name="title" value="{{ document.title }}" required maxlength="250"></label>
+<label>شرح<textarea name="description" maxlength="2000">{{ document.description }}</textarea></label>
+<label>برچسب‌ها<input name="labels" value="{{ metadata_labels }}"></label>
+{% if suggested_tags %}<div class="tag-suggestions"><p class="muted">پیشنهاد از متن سند؛ برای افزودن روی برچسب بزنید و سپس ذخیره کنید.</p>{% for tag in suggested_tags %}<button type="button" class="secondary" data-add-tag="{{ tag }}">+ {{ tag }}</button>{% endfor %}<span class="sr-only" role="status" data-tag-status></span></div>{% endif %}
+<label>طبقه‌بندی<select name="classification"><option value="0" {% if document.classification == 0 %}selected{% endif %}>عادی</option><option value="1" {% if document.classification == 1 %}selected{% endif %}>محدود</option><option value="2" {% if document.classification == 2 %}selected{% endif %}>محرمانه</option></select></label>
+<label>پوشه<select name="folder"><option value="">ریشه</option>{% for f in folders %}<option value="{{ f.id }}" {% if document.folder_id == f.id %}selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></label><button>ذخیرهٔ مشخصات</button>
+</form></section>{% endif %}

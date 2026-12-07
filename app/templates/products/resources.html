@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel"><h1>مدیریت {{ title }}</h1>
+<nav><a href="{% url 'tenant-resources' organization.id 'role' %}">نقش‌ها</a> · <a href="{% url 'tenant-resources' organization.id 'team' %}">تیم‌ها</a> · <a href="{% url 'tenant-resources' organization.id 'folder' %}">پوشه‌ها</a></nav>
+<ul>{% for item in items %}<li><a href="?edit={{ item.id }}">{{ item.name }}</a></li>{% empty %}<li>موردی ثبت نشده است.</li>{% endfor %}</ul>
+</section>
+<section class="panel"><h2>{% if target %}ویرایش {{ target.name }}{% else %}ایجاد{% endif %}</h2>
+<form method="post">{% csrf_token %}{% if target %}<input type="hidden" name="target" value="{{ target.id }}">{% endif %}{{ form.as_p }}<button>ذخیره</button>{% if target %}<button class="danger" name="delete" value="1">حذف در صورت نداشتن وابستگی</button> <a href="{% url 'tenant-resources' organization.id kind %}">ایجاد مورد جدید</a>{% endif %}</form></section>
+{% endblock %}

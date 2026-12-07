@@ -1,0 +1,6 @@
+<a href="{% url 'workflows' organization.id %}">گردش کار</a>
+{% if 'report.view' in member.role.capabilities %}<a href="{% url 'reports' organization.id %}">گزارش‌ها</a>{% endif %}
+{% if billing_enabled and 'billing.manage' in member.role.capabilities %}<a href="{% url 'billing' organization.id %}">صورتحساب‌ها</a>{% endif %}
+{% if 'members.manage' in member.role.capabilities %}<a href="{% url 'organization-admin' organization.id %}">مدیریت سازمان</a>{% endif %}
+<a href="{% url 'collaboration' organization.id %}">همکاری و پشتیبانی</a>
+<a href="{% url 'security' %}">امنیت حساب و نشست‌ها</a>

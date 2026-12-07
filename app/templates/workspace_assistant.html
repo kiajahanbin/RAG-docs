@@ -1,0 +1,17 @@
+<div class="workspace-assistant">
+<button type="button" id="assistant-launcher" aria-expanded="false" aria-controls="assistant-panel" aria-label="باز کردن دستیار داناسند"><span class="assistant-orb" aria-hidden="true"><span>د</span></span><span class="assistant-label">دستیار داناسند</span></button>
+<section id="assistant-panel" class="assistant-panel" aria-labelledby="assistant-heading" hidden>
+<header><span class="assistant-orb small" aria-hidden="true"><span>د</span></span><div><h2 id="assistant-heading">دستیار داناسند</h2><p>پرسش، پاسخ و شاهد در فضای کاری شما</p></div><button type="button" id="assistant-close" class="quiet" aria-label="بستن دستیار">×</button></header>
+<div class="assistant-content"><button type="button" class="quiet" id="guide-dismiss">پنهان‌کردن راهنما در این نشست</button><p class="assistant-greeting">سلام، از کجا شروع کنیم؟</p><p>یک یا چند سند را انتخاب کنید؛ سؤال بپرسید و پاسخ را همراه منابع بررسی کنید.</p>
+{% if organization %}
+<form id="assistant-ask" method="post" action="{% url 'chat' organization.id %}">{% csrf_token %}
+<label for="assistant-question">چه چیزی را بررسی کنیم؟</label><textarea id="assistant-question" name="question" rows="3" maxlength="4000" required placeholder="مثلاً مهلت انجام تعهدات در قرارداد چیست؟"></textarea>
+<label for="assistant-scope">محدودهٔ پاسخ</label><select id="assistant-scope" name="scope"><option value="all">همهٔ اسناد مجاز این سازمان</option><option value="selected">اسناد انتخاب‌شده در صفحهٔ گفتگو</option></select>
+<input type="hidden" name="analysis_mode" value="question"><input type="hidden" name="submission_token" value=""><input type="hidden" name="conversation_id" value="">
+<div class="assistant-form-actions"><button type="submit">ارسال پرسش</button><button type="button" class="secondary" id="assistant-new">گفتگوی تازه</button></div>
+</form>
+<p id="assistant-status" role="status" aria-live="polite"></p><div id="assistant-result" aria-label="پاسخ دستیار"></div><a id="assistant-conversation" hidden>مشاهدهٔ گفتگو، منابع و کنترل درخواست</a>
+<a class="assistant-action" href="{% url 'chat' organization.id %}" data-assistant-focus>ورود به میز گفتگو</a><a class="assistant-action secondary" href="{% url 'library' organization.id %}">انتخاب و بررسی اسناد</a>
+<details><summary>چطور پاسخ بهتری بگیرم؟</summary><p>موضوع، بازهٔ زمانی یا مادهٔ موردنظر را در سؤال بنویسید. برای مقایسه، حداقل دو سند آماده انتخاب کنید. منبع هر پاسخ را باز کنید تا متن اصلی را ببینید.</p></details>
+{% else %}<a class="assistant-action" href="{% url 'home' %}">انتخاب فضای کاری ←</a>{% endif %}
+<small class="assistant-footnote">ارسال سؤال از همین مسیر، مصرف AI ایجاد می‌کند. پاسخ و منابع با مجوزهای فعلی شما بررسی می‌شوند.</small></div></section></div>

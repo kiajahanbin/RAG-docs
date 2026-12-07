@@ -1,0 +1,64 @@
+{
+  "version": "fa-customer-paths-dev-1",
+  "split": "development",
+  "description": "Synthetic scenario regression; not real law or independent quality approval.",
+  "passages": [
+    {
+      "id": "old",
+      "text": "دستورالعمل قدیم سفر: سقف هزینه اقامت روزانه ۲ میلیون تومان است. تأیید مدیر برای همه سفرها لازم است."
+    },
+    {
+      "id": "new",
+      "text": "دستورالعمل جدید سفر: سقف هزینه اقامت روزانه ۳ میلیون تومان است. تأیید مدیر برای همه سفرها لازم است. هزینه همراه پرداخت نمی‌شود."
+    }
+  ],
+  "cases": [
+    {
+      "id": "scope",
+      "question": "آیا هزینه همراه در سفر پرداخت می‌شود؟",
+      "scope": [
+        "new"
+      ],
+      "relevant": [
+        "new"
+      ],
+      "answer_terms": [
+        "همراه"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "summary",
+      "question": "نکات اصلی دستورالعمل جدید را خلاصه کن.",
+      "scope": [
+        "new"
+      ],
+      "summary": true,
+      "relevant": [
+        "new"
+      ],
+      "answer_terms": [
+        "مدیر",
+        "همراه"
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "comparison",
+      "question": "تفاوت و شباهت دستورالعمل قدیم و جدید چیست؟",
+      "scope": [
+        "old",
+        "new"
+      ],
+      "comparison": true,
+      "relevant": [
+        "old",
+        "new"
+      ],
+      "answer_terms": [
+        "مدیر"
+      ],
+      "forbidden": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel">
+<h1>{% if editing %}ویرایش{% else %}ایجاد{% endif %} {% if kind == 'user' %}کاربر{% else %}سازمان{% endif %}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">ذخیره</button> <a href="{% url 'supervisor' %}">بازگشت</a></form>
+</section>
+{% endblock %}

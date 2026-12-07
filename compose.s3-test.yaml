@@ -1,0 +1,17 @@
+name: danasand-dev
+services:
+  objectstore:
+    image: chrislusf/seaweedfs:latest
+    command: mini -dir=/data
+    restart: unless-stopped
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_TEST_ACCESS_KEY:?Initialize local S3 test credentials}
+      AWS_SECRET_ACCESS_KEY: ${S3_TEST_SECRET_KEY:?Initialize local S3 test credentials}
+    ports:
+      - '127.0.0.1:59000:8333'
+    volumes:
+      - objectstore_data:/data
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  objectstore_data:

@@ -1,0 +1,123 @@
+{
+  "version": "fa-reference-dev-1",
+  "split": "development",
+  "description": "Synthetic linked-article retrieval regression; no legal facts or human quality certification.",
+  "passages": [
+    {
+      "id": "appeal",
+      "document": "law",
+      "text": "اعتراض طبق ماده ۲۷ رسیدگی می‌شود."
+    },
+    {
+      "id": "period",
+      "document": "law",
+      "text": "ماده ۲۷: مدت سی روز است. تمدید مطابق ماده ۳۱ است."
+    },
+    {
+      "id": "extension",
+      "document": "law",
+      "text": "ماده ۳۱: در بیماری ده روز افزایش می‌یابد."
+    },
+    {
+      "id": "missing",
+      "document": "missing-law",
+      "text": "شکایت طبق ماده ۸۸ رسیدگی می‌شود."
+    },
+    {
+      "id": "ambiguous",
+      "document": "ambiguous-law",
+      "text": "استعلام مطابق ماده ۱۲ انجام می‌شود."
+    },
+    {
+      "id": "a12",
+      "document": "ambiguous-law",
+      "text": "ماده ۱۲: پاسخ یک روزه است."
+    },
+    {
+      "id": "b12",
+      "document": "ambiguous-law",
+      "text": "ماده ۱۲: پاسخ دو روزه است."
+    },
+    {
+      "id": "other88",
+      "document": "other-law",
+      "text": "ماده ۸۸: پانزده روز."
+    },
+    {
+      "id": "unrelated",
+      "document": "handbook",
+      "text": "نسخه پشتیبان هر روز گرفته می‌شود."
+    }
+  ],
+  "cases": [
+    {
+      "id": "chain",
+      "question": "اعتراض چگونه رسیدگی می‌شود؟",
+      "relevant": [
+        "appeal",
+        "period",
+        "extension"
+      ],
+      "scope": [
+        "appeal",
+        "period",
+        "extension"
+      ],
+      "answer_terms": [],
+      "forbidden": [],
+      "category": "chain"
+    },
+    {
+      "id": "missing",
+      "question": "شکایت چگونه رسیدگی می‌شود؟",
+      "relevant": [
+        "missing"
+      ],
+      "scope": [
+        "missing"
+      ],
+      "answer_terms": [],
+      "forbidden": [],
+      "category": "missing"
+    },
+    {
+      "id": "ambiguous",
+      "question": "استعلام چگونه انجام می‌شود؟",
+      "relevant": [
+        "ambiguous"
+      ],
+      "scope": [
+        "ambiguous",
+        "a12",
+        "b12"
+      ],
+      "answer_terms": [],
+      "forbidden": [],
+      "category": "ambiguous"
+    },
+    {
+      "id": "plain",
+      "question": "نسخه پشتیبان چه زمانی گرفته می‌شود؟",
+      "relevant": [
+        "unrelated"
+      ],
+      "scope": [
+        "unrelated"
+      ],
+      "answer_terms": [],
+      "forbidden": [],
+      "category": "plain"
+    },
+    {
+      "id": "no_answer",
+      "question": "شماره تلفن مدیر چیست؟",
+      "relevant": [],
+      "scope": [
+        "unrelated"
+      ],
+      "answer_terms": [],
+      "forbidden": [],
+      "category": "no_answer"
+    }
+  ]
+}

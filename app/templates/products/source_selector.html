@@ -1,0 +1,10 @@
+﻿<fieldset><legend>از کدام سند می‌پرسید؟</legend>
+<input type="hidden" name="scope" value="selected">
+{% if request.resolver_match.url_name == 'chat' %}<div class="source-tools"><input type="search" data-source-search aria-label="جست‌وجو در نام اسناد" placeholder="نام سند را جست‌وجو کنید…" autocomplete="off"><button type="button" class="quiet" data-source-action="select">انتخاب نتایج</button><button type="button" class="quiet" data-source-action="clear">پاک‌کردن انتخاب‌ها</button></div><p data-source-empty class="muted" hidden>سندی با این نام پیدا نشد؛ عبارت کوتاه‌تری بنویسید.</p>
+{% endif %}
+<div class="source-selector">
+{% for d in documents %}{% with identifier=d.id|stringformat:'s' %}
+<label class="check"><input type="checkbox" name="document_ids" value="{{ d.id }}" {% if identifier in selected_ids or scope == 'all' %}checked{% endif %}> <span class="source-label"><strong>{{ d.title }}</strong>{% if d.current_version.extraction_stats.numeric_accuracy_unverified %}<small class="source-quality-warning">اعداد نیازمند بررسی با اصل سند</small>{% else %}<small>آمادهٔ پرسش و مشاهدهٔ شواهد</small>{% endif %}</span></label>
+{% endwith %}{% empty %}<p class="muted">ابتدا یک سند بارگذاری کنید و منتظر تکمیل پردازش آن بمانید.</p>{% endfor %}
+</div><p class="muted">می‌توانید یک یا چند سند را انتخاب کنید.</p>
+</fieldset>

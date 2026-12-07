@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}<section class="page-heading">
+<h1>گزارش‌های اسناد</h1>
+</section>
+<section class="panel">
+<h2>گزارش جدید</h2>
+<form method="post">{% csrf_token %}<label>نام گزارش<input name="name" maxlength="150" required>
+</label>
+<label>قالب<select name="format">
+<option value="csv">CSV</option>
+<option value="xlsx">Excel</option>
+<option value="docx">Word</option>
+<option value="pdf">PDF</option>
+</select>
+</label>
+<fieldset>
+<legend>ستون‌ها</legend>{% for key,label in columns %}<label class="check">
+<input type="checkbox" name="columns" value="{{ key }}" checked>{{ label }}</label>{% endfor %}</fieldset>
+<button>تولید گزارش مجاز</button>
+</form>
+</section>{% for r in reports %}<section class="panel section-heading">
+<div>
+<h2>{{ r.name }}</h2>
+<p>انقضا: {{ r.expires_at|date:'Y/m/d H:i' }}</p>
+</div>{% if r.status == 'READY' %}<a class="button" href="{% url 'report-download' organization.id r.id %}">دریافت {{ r.format }}</a>{% else %}<p role="status">{{ r.status|ui_label }}</p>{% endif %}</section>{% empty %}<p class="panel">گزارش آماده با دسترسی معتبر ندارید.</p>{% endfor %}{% endblock %}

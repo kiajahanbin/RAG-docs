@@ -1,0 +1,62 @@
+{% extends 'base.html' %}{% block content %}<section class="page-heading">
+<h1>مدیریت سازمان</h1>
+<p>
+<a href="{% url 'tenant-resources' organization.id 'role' %}">ویرایش نقش‌ها</a> · <a href="{% url 'tenant-resources' organization.id 'team' %}">ویرایش تیم‌ها</a> · <a href="{% url 'tenant-resources' organization.id 'folder' %}">مدیریت پوشه‌ها</a>
+</p>
+</section>
+<section class="panel">
+<p>«پرسش‌گر سازمان» فقط حق مشاهدهٔ فهرست و پرسش دارد؛ «مدیر سازمان» اسناد و اعضا را مدیریت می‌کند. این نقش‌ها اسناد همین سازمان را تا سطح دسترسی عضو می‌بینند؛ منع صریح دسترسی مقدم است. نشان «مالک» مربوط به مالکیت واقعی سازمان است.</p>
+<h2>اعضا و نقش‌ها</h2>{% for m in members %}<form method="post" class="grant-row">{% csrf_token %}<input type="hidden" name="action" value="member">
+<input type="hidden" name="member" value="{{ m.id }}">
+<bdi>{{ m.user.username }}</bdi>{% if m.is_owner %}<span class="badge">مالک</span>{% endif %}<label>نقش<select name="role">{% for role in roles %}<option value="{{ role.id }}" {% if role.id == m.role_id %}selected{% endif %}>{{ role.name }}</option>{% endfor %}</select>
+</label>
+<label class="check">
+<input name="active" type="checkbox" {% if m.active %}checked{% endif %}>فعال</label>
+<label>مالک جایگزین منابع هنگام خروج<select name="successor">
+<option value="">انتخاب نشده</option>{% for successor in members %}<option value="{{ successor.id }}">{{ successor.user.username }}</option>{% endfor %}</select>
+</label>
+<button>ثبت</button>
+</form>{% endfor %}</section>
+<section class="panel">
+<h2>نقش سفارشی</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="role">
+<label>نام نقش<input name="name" maxlength="80" required>
+</label>
+<fieldset>
+<legend>مجوزهای قابل واگذاری</legend>{% for p in permissions %}<label class="check">
+<input type="checkbox" name="capabilities" value="{{ p }}">
+<bdi>{{ p }}</bdi>
+</label>{% endfor %}</fieldset>
+<button>ایجاد نقش</button>
+</form>
+</section>
+<section class="panel">
+<h2>تیم‌ها</h2>{% for team in teams %}<p>{{ team.name }}</p>{% endfor %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="team">
+<label>نام تیم<input name="name" required maxlength="120">
+</label>{% for m in members %}<label class="check">
+<input name="members" value="{{ m.id }}" type="checkbox">{{ m.user.username }}</label>{% endfor %}<button>ایجاد تیم</button>
+</form>
+</section>{% if member.is_owner %}<section class="panel" id="ai-policy">
+<h2>سیاست ارسال به هوش مصنوعی خارجی</h2>
+<p>فعال‌سازی یعنی پرسش و شواهد طبقه‌بندی انتخابی ممکن است به AvalAI ارسال شوند. هیچ تعهد محل نگهداری یا عدم آموزش بدون قرارداد ارائه نمی‌شود.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="policy">
+<label class="check">
+<input type="checkbox" name="classifications" value="0" {% if 0 in organization.external_ai_classifications %}checked{% endif %}>عادی</label>
+<label class="check">
+<input type="checkbox" name="classifications" value="1" {% if 1 in organization.external_ai_classifications %}checked{% endif %}>محدود</label>
+<label class="check">
+<input type="checkbox" name="classifications" value="2" {% if 2 in organization.external_ai_classifications %}checked{% endif %}>محرمانه</label>
+<label>علت و مبنای تأیید<textarea name="reason" required>
+</textarea>
+</label>
+<button>تأیید آگاهانه و ذخیرهٔ سیاست</button>
+</form>
+</section>
+<section class="panel">
+<h2>انتقال مالکیت</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="transfer">
+<label>مالک جدید<select name="successor">{% for m in members %}<option value="{{ m.id }}">{{ m.user.username }}</option>{% endfor %}</select>
+</label>
+<button class="danger">انتقال مالکیت و نقش مالک</button>
+</form>
+</section>{% endif %}{% include 'products/invite_form.html' %}{% endblock %}

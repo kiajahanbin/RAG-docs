@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load static %}{% block title %}بررسی شاهد · داناسند{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">بررسی منبع پاسخ</span><h1>{{ document.title }}</h1><p>{{ chunk.locator }} · نسخهٔ {{ chunk.version.number }}{% if chunk.source_kind == "ocr" %} · متن تشخیص‌داده‌شده از تصویر{% endif %}</p></div></section>
+{% if numeric_warning %}<div class="notice" role="alert"><strong>اعداد این نسخه نیازمند بازبینی‌اند.</strong> شمارهٔ ماده، تاریخ، مبلغ و درصد را با تصویر اصلی تطبیق دهید؛ متن زیر تأیید عددی نشده است.</div>{% endif %}
+<div class="evidence-review-layout {% if can_download %}{% if can_preview_pdf or can_preview_image %}has-pdf-preview{% endif %}{% endif %}"><article class="panel evidence-reading"><h2>متن شاهد</h2><p class="source-text" id="evidence-source">{{ chunk.text|linebreaksbr }}</p></article>
+<section class="panel"><h2>تطبیق با اصل سند</h2>
+{% if can_download %}{% if can_preview_image %}
+<div class="evidence-image-viewer">
+<button type="button" data-image-zoom aria-pressed="false">بزرگ‌نمایی تصویر</button>
+<p data-image-status role="status">در حال دریافت تصویر اصلی…</p>
+<div class="evidence-image-scroll" tabindex="0" role="region" aria-label="تصویر اصلی سند؛ در بزرگ‌نمایی قابل پیمایش است">
+<img class="evidence-original-image" src="{% url 'evidence-original' organization.id chunk.id %}" alt="تصویر اصلی سند برای تطبیق با متن استخراج‌شده" decoding="async">
+</div></div>
+<script type="module" src="{% static 'evidence-image.mjs' %}"></script>
+{% endif %}{% if can_preview_pdf %}<div class="evidence-pdf-viewer" data-pdf-url="{% url 'evidence-original' organization.id chunk.id %}" data-page="{{ pdf_page|default:1 }}">
+<div class="pdf-controls"><button type="button" data-pdf-prev aria-label="صفحهٔ قبلی">قبلی</button><label>صفحه <input data-pdf-page type="number" min="1" value="{{ pdf_page|default:1 }}"></label><span data-pdf-total></span><button type="button" data-pdf-next aria-label="صفحهٔ بعدی">بعدی</button><button type="button" data-pdf-zoom aria-label="تغییر بزرگ‌نمایی">بزرگ‌نمایی</button></div>
+<button type="button" data-pdf-highlight aria-pressed="true">برجسته‌سازی شاهد: روشن</button><p data-pdf-match role="status"></p><p data-pdf-status role="status">در حال دریافت صفحهٔ اصلی…</p><div class="pdf-canvas-scroll"><canvas aria-label="تصویر صفحهٔ اصلی سند" role="img"></canvas></div></div>
+<script type="module" src="{% static 'evidence-pdf.mjs' %}?v=20261107"></script><a class="button" target="_blank" rel="noopener noreferrer" href="{% url 'evidence-original' organization.id chunk.id %}{% if pdf_page %}#page={{ pdf_page }}{% endif %}">بازکردن PDF اصلی در برگهٔ جدید</a><p class="muted">اگر مرورگر از نمایش PDF پشتیبانی کند، فایل در برگهٔ جدید باز می‌شود. انتخاب خودکار صفحه به مرورگر بستگی دارد.</p>{% endif %}<p>اصل فایل را باز کنید و {{ chunk.locator }} را با متن بالا تطبیق دهید. شمارهٔ صفحهٔ فایل ممکن است با شمارهٔ چاپی آن متفاوت باشد.</p><a class="button secondary" href="{% url 'download' organization.id document.id %}">دریافت اصل همین نسخه</a>
+{% else %}<p class="muted">دسترسی شما شامل مشاهدهٔ شاهد است؛ دریافت اصل فایل به مجوز جداگانه نیاز دارد.</p>{% endif %}
+<a class="button quiet" href="{% url 'chat' organization.id %}?scope=selected&amp;document_ids={{ document.id }}">پرسش تازه از این سند</a>
+</section></div><nav class="evidence-navigation" aria-label="حرکت بین قطعه‌های سند">
+{% if previous_chunk %}<a class="button secondary" href="{% url 'evidence' organization.id previous_chunk.id %}">قطعهٔ قبلی · {{ previous_chunk.locator }}</a>{% endif %}
+{% if next_chunk %}<a class="button secondary" href="{% url 'evidence' organization.id next_chunk.id %}">قطعهٔ بعدی · {{ next_chunk.locator }}</a>{% endif %}
+</nav>
+
+{% if can_correct %}<details class="panel"><summary>اصلاح متن استخراج‌شده</summary>
+<p>متن را با صفحهٔ اصلی تطبیق دهید؛ عدد یا واژهٔ ناخوانا را حدس نزنید. ذخیرهٔ اصلاح، پاسخ‌ها و گزارش‌های وابسته را نامعتبر می‌کند تا دوباره تولید شوند. این کار فایل اصلی را تغییر نمی‌دهد و به معنی تأیید صحت همهٔ اعداد سند نیست.</p>
+<form method="post" action="{% url 'document-action' organization.id document.id %}">{% csrf_token %}
+<input type="hidden" name="action" value="correct_chunk"><input type="hidden" name="chunk_id" value="{{ chunk.id }}"><input type="hidden" name="revision" value="{{ document.revision }}">
+<label for="corrected-text">متن تطبیق‌داده‌شده با اصل سند</label><textarea id="corrected-text" name="text" rows="14" maxlength="20000" required>{{ chunk.text }}</textarea>
+<button type="submit">ذخیرهٔ اصلاح متن</button></form></details>{% endif %}
+{% endblock %}

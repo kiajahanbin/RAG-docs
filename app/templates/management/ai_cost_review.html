@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel">
+<h1>تطبیق هزینه‌های نامعلوم AI</h1>
+<p>مصرف را با گزارش قطعی ارائه‌دهنده تطبیق دهید. میانگین هزینهٔ توکن یا درخواست، مبلغ قطعی این تراکنش نیست.</p>
+{% if item %}
+<p>رزرو: {{ item.id }} — وضعیت: {{ item.status }} — مبلغ رزرو: {{ item.amount_minor }} — واحد: {{ item.pricing_snapshot.currency }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">ثبت مصرف قطعی</button></form>
+{% else %}
+<p>حداکثر ۱۰۰ مورد قدیمی‌تر نمایش داده می‌شود.</p>
+<ul>{% for row in rows %}<li><a href="{% url 'ai-cost-reconcile' row.id %}">{{ row.organization.name }} — {{ row.id }}</a> — {{ row.amount_minor }} {{ row.pricing_snapshot.currency }}</li>{% empty %}<li>هزینهٔ نامعلومی ثبت نشده است.</li>{% endfor %}</ul>
+{% endif %}
+<h2>دوره‌های مالی بسته‌شده</h2>
+<details><summary>تبدیل هزینه با نرخ روز تتر، تومان و دلار</summary>
+<p>برآورد با نرخ معاملهٔ نوبیتکس و نرخ مرجع CoinGecko؛ بدون کارمزد. زمان زیر زمان دریافت است، نه زمان معامله. نرخ حداکثر پنج دقیقه نگهداری می‌شود. این تبدیل مبلغ تاریخی، تعرفهٔ AvalAI یا ماندهٔ بودجه را تغییر نمی‌دهد؛ UNIT معادل تتر فرض نمی‌شود.</p>
+<form method="post" action="{% url 'ai-cost-review' %}">{% csrf_token %}<input type="hidden" name="action" value="convert">{{ conversion_form.as_p }}<button type="submit">دریافت نرخ و تبدیل</button></form>
+{% if conversion %}<p role="status">{{ conversion.IRT }} تومان · {{ conversion.USD }} دلار · {{ conversion.USDT }} تتر</p><p>دریافت نرخ: <bdi>{{ quote.fetched_at }}</bdi> — UTC</p><p>هر تتر: {{ quote.usdt_toman }} تومان و {{ quote.usdt_usd }} دلار</p>{% endif %}
+</details>
+<p>ماه میلادی با ساعت تهران؛ هزینه‌ها بر مبنای ماه تسویه‌اند. مبالغ به ریال یا سنتِ واحد درج‌شده هستند. رزرو پایان ماه آزاد نمی‌شود. حداکثر ۱۰۰ دورهٔ اخیر نمایش داده می‌شود.</p>
+<ul>{% for period in periods %}<li>{{ period.organization.name }} — {{ period.period_start|date:'Y-m-d' }} — مصرف: {{ period.spent_minor }} — رزرو منتقل‌شده: {{ period.reserved_minor }} — سقف: {{ period.limit_minor }} {{ period.currency }}</li>{% empty %}<li>هنوز دوره‌ای بسته نشده است.</li>{% endfor %}</ul>
+<a href="{% url 'supervisor' %}">بازگشت به مدیریت</a>
+</section>
+{% endblock %}

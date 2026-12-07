@@ -1,0 +1,11 @@
+{% if challenge_id %}
+<div class="captcha-box">
+<input id="challenge-id" type="hidden" name="challenge_id" value="{{ challenge_id }}">
+<label for="challenge-answer">حروف و اعداد تصویر را وارد کنید</label>
+<div class="captcha-controls"><img id="captcha-image" src="{{ challenge_image }}" width="260" height="96" alt="کد تصویری ورود؛ شش حرف و عدد" draggable="false">
+<button type="button" class="secondary" id="captcha-refresh" data-url="{% url 'captcha-refresh' %}">تصویر جدید</button></div>
+<input id="challenge-answer" name="challenge_answer" dir="ltr" maxlength="6" minlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="challenge-help">
+<small id="challenge-help">حروف کوچک و بزرگ تفاوتی ندارند. اعتبار تصویر ۵ دقیقه است. اگر خوانا نیست، تصویر جدید بگیرید.</small>
+<label for="captcha-audio">نسخهٔ صوتی: شش حرف یا عدد انگلیسی</label><audio id="captcha-audio" controls preload="none" src="{% url 'captcha-audio' challenge_id %}"></audio><p id="captcha-status" role="status" aria-live="polite"></p>
+</div>
+{% else %}<p role="alert">صدور کد ورود موقتاً محدود شده است؛ چند دقیقه بعد دوباره تلاش کنید.</p>{% endif %}

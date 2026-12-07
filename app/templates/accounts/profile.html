@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}پروفایل من · داناسند{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">حساب کاربری</span><h1>پروفایل من</h1><p class="muted">اطلاعات شخصی و دسترسی به تنظیمات امنیت حساب</p></div></section>
+<div class="profile-layout"><section class="panel profile-card"><span class="profile-avatar" aria-hidden="true">{{ user.username|first }}</span><h2>{{ user.get_full_name|default:user.username }}</h2><p><bdi>{{ user.username }}</bdi></p><dl><dt>ایمیل ثبت‌شده</dt><dd><bdi>{{ user.email|default:'ثبت نشده' }}</bdi></dd><dt>تاریخ عضویت</dt><dd>{{ user.date_joined|date:'Y/m/d' }}</dd></dl><a class="button secondary" href="{% url 'security' %}">امنیت حساب و گذرواژه</a><a class="button secondary" href="{% url 'home' %}">سازمان‌های من</a></section>
+<section class="panel"><h2>اطلاعات شخصی</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">ذخیرهٔ تغییرات</button></form><p class="muted">برای تغییر نام کاربری یا ایمیل با مدیر سامانه تماس بگیرید. نقش‌ها از این صفحه قابل تغییر نیستند.</p></section></div>
+{% endblock %}
