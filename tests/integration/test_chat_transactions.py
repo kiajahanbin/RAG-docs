@@ -143,6 +143,25 @@ class ChatTransactionTests(VerticalSliceFixtures, TransactionTestCase):
         self.assertNotIn('unvalidated', result['answer'])
         self.assertEqual(Message.objects.get().answer, result['answer'])
 
+    @override_settings(AI_CLAIM_CONTRACT_ENABLED=True, CHAT_STRUCTURED_OUTPUT=True)
+    def test_partial_answer_limitation_is_saved_with_verified_claims(self):
+        client=MagicMock()
+        limitation='در شواهد موجود مبلغ مشخص نشده است.'
+        def respond(**kwargs):
+            alias=json.loads(kwargs['messages'][-1]['content'])['evidence'][0]['id']
+            content={'answer':limitation,'citations':[alias],'insufficient_evidence':True,
+                'claims':[{'statement':'فقط شرایط قابل استناد است','scope':'سند حاضر',
+                    'exceptions':'ذکر نشده','basis':'explicit','evidence_id':alias,'quote':self.chunk.text}]}
+            return SimpleNamespace(usage=None,choices=[SimpleNamespace(finish_reason='stop',
+                message=SimpleNamespace(content=json.dumps(content)))])
+        client.chat.completions.create.side_effect=respond
+        with patch('app.chat.services.search',return_value=[self.chunk]),patch('openai.OpenAI',return_value=client):
+            result=ask(self.owner,self.org.pk,'مبلغ و شرایط چیست؟',[str(self.doc.pk)])
+        self.assertTrue(result['insufficient_evidence'])
+        self.assertTrue(result['answer'].startswith(limitation))
+        self.assertEqual(Message.objects.get().answer,result['answer'])
+        self.assertEqual(Message.objects.get().status,'DONE')
+
     def provider(self,mutation=None,invalid=False):
         self.assertFalse(connection.in_atomic_block)
         def independent_connection():

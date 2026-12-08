@@ -1,5 +1,7 @@
 # ارزیابی کیفیت و مسیر hybrid — ۲۰۲۶/۱۲/۰۷
 
+Latest follow-up: [AI reliability and missing-information handling, 2026-12-09](ai-reliability-20261209.md). The historical results below are unchanged.
+
 معیارهای نسخهٔ دوم، تکرار ارزیابی مستقل و جلوگیری از نمایش شناسه‌های داخلی پیاده‌سازی شدند. پذیرش تولید از تکمیل ابزار ارزیابی جداست و به نتیجهٔ اجرای زنده و داوری انسانی وابسته می‌ماند.
 
 ## تغییرات

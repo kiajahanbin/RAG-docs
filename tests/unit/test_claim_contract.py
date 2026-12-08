@@ -26,6 +26,34 @@ class ClaimContractTests(TestCase):
     def test_abstention_needs_no_fabricated_claim(self):
         self.assertEqual(render_claims({'claims':[],'answer':'نامشخص','insufficient_evidence':True},{},{}),'نامشخص')
 
+    def test_only_omitted_empty_abstention_claims_are_compatible(self):
+        p={'answer':'در سند مشخص نشده است','insufficient_evidence':True,'citations':[]}
+        self.assertEqual(render_claims(p,{},{}),p['answer'])
+        for invalid in [{**p,'claims':None},{**p,'claims':{}},
+                        {**p,'insufficient_evidence':False},{**p,'citations':['a']}]:
+            with self.assertRaisesRegex(InvalidAnswer,'OUTPUT_CLAIMS_SCHEMA'):
+                render_claims(invalid,{}, {})
+
+    def test_partial_answer_preserves_missing_information_without_bypassing_quotes(self):
+        p=self.payload()
+        p.update(answer='مبلغ در شاهد مشخص نشده است.',insufficient_evidence=True)
+        result=render_claims(p,{'a':'حکم صرفاً برای اشخاص مقیم است.'},{'E1':'a'})
+        self.assertTrue(result.startswith(p['answer']))
+        self.assertIn('حکم مشروط',result)
+        with self.assertRaisesRegex(InvalidAnswer,'OUTPUT_CLAIM_QUOTE'):
+            render_claims(p,{'a':'شاهد نامرتبط است.'},{'E1':'a'})
+
+    def test_empty_claims_cannot_masquerade_as_a_supported_answer(self):
+        with self.assertRaisesRegex(InvalidAnswer,'OUTPUT_CLAIMS_MISSING'):
+            render_claims({'claims':[],'answer':'قطعی','insufficient_evidence':False},{},{})
+
+    def test_schema_matches_required_nonempty_fields_and_quote_length(self):
+        from app.chat.claim_contract import claim_schema
+        fields=claim_schema(['E1'])['items']['properties']
+        for field in ('statement','scope','exceptions'):
+            self.assertEqual(fields[field]['minLength'],1)
+        self.assertEqual(fields['quote']['minLength'],12)
+
     def test_line_wraps_are_allowed_but_changed_numbers_are_not(self):
         p=self.payload()
         result=render_claims(p,{'a':'حکم صرفاً\nبرای اشخاص   مقیم است.'},{'E1':'a'})

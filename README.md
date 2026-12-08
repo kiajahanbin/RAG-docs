@@ -2,7 +2,7 @@
 
 A multi-tenant platform for document processing, Persian OCR, lexical and vector search, source-cited conversations, summarization, and document comparison. Platform administrators can configure AI connections, assign models to each operation, and set provider failover priorities.
 
-**Status:** Available for local deployment. Production acceptance and the human usability pilot are not yet complete. Dated reports in `docs/` record development evidence; they do not guarantee production quality or capacity. See [limitations](docs/limitations.md) and the [hybrid evaluation report](docs/quality-hybrid-20261207.md).
+**Status:** Available for local deployment. Production acceptance and the human usability pilot are not yet complete. Dated reports in `docs/` record development evidence; they do not guarantee production quality or capacity. See [limitations](docs/limitations.md) and the [latest AI reliability report](docs/ai-reliability-20261209.md).
 
 ## Quick start: Windows / PowerShell
 

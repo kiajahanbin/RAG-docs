@@ -3,8 +3,20 @@ import re
 from .response_validation import InvalidAnswer
 
 POLICY = (
+ 'First decide whether the evidence answers the specific question. '
+ 'If the requested fact, amount, rule or date is absent, set insufficient_evidence=true, '
+ 'put a direct explanation of what is missing in answer, and return claims=[] and citations=[]. '
+ 'Absence of evidence is not evidence that a rule does not exist. Never open an abstention '
+ 'with a categorical yes/no, deny an unstated obligation, or endorse a premise from the question. '
+ 'Lead in Persian with the missing fact and an explicit limitation, such as '
+ '"در شواهد موجود، ... مشخص نشده است". Keep this brief; do not list unrelated supported facts. '
+ 'Related facts do not answer a missing fact: do not substitute payment deadlines for penalties, '
+ 'a previous period for the requested period, or general conditions for an unstated amount. '
+ 'For partially supported answers, keep insufficient_evidence=true and explain the limitation in answer; '
+ 'any claims must concern only the supported part of the actual question. '
  'For this question return claims as an array, at most 8 entries. Each entry has '
  'statement, scope, exceptions, basis (explicit or inference), evidence_id, quote. '
+ 'All claim fields must be nonempty strings. If no exception is supplied, state that it is not specified. '
  'Preserve residence, nationality, territorial scope, conditions and exceptions in separate fields. '
  'Do not merge income earned IN a country with income received FROM it. '
  'If discussing an exemption, include supplied exceptions to it. '
@@ -28,7 +40,8 @@ def required_for(question):
     return bool(question.strip())
 
 def claim_schema(ids):
-    fields={key:{'type':'string'} for key in ('statement','scope','exceptions','quote')}
+    fields={key:{'type':'string','minLength':1} for key in ('statement','scope','exceptions','quote')}
+    fields['quote']['minLength']=12
     fields['basis']={'type':'string','enum':['explicit','inference']}
     fields['evidence_id']={'type':'string','enum':sorted(set(ids))}
     return {'type':'array','maxItems':8,'items':{'type':'object','additionalProperties':False,
@@ -36,6 +49,11 @@ def claim_schema(ids):
 
 def render_claims(payload, sources, aliases):
     claims=payload.get('claims')
+    # Some compatible gateways omit the required empty array on a complete
+    # abstention. This is equivalent to [], only when no citations or claims
+    # were supplied. Never repair null/malformed claims or a substantive answer.
+    if 'claims' not in payload and payload.get('insufficient_evidence') is True and payload.get('citations') == []:
+        claims=[]
     if not isinstance(claims,list) or len(claims)>8:
         raise InvalidAnswer('OUTPUT_CLAIMS_SCHEMA')
     if not claims:
@@ -57,5 +75,12 @@ def render_claims(payload, sources, aliases):
         label='برداشت از متن' if claim['basis']=='inference' else 'بر اساس شاهد'
         output.append(f"{label}: {claim['statement']}\nدامنه و شرایط: {claim['scope']}\nاستثناها: {claim['exceptions']}\nعبارت شاهد: «{quote}»")
     answer='\n\n'.join(output)
+    # Rendering supported claims must not erase the provider's explicit
+    # limitation. Validate every claim above before preserving that explanation.
+    if payload.get('insufficient_evidence') is True:
+        limitation=payload.get('answer')
+        if not isinstance(limitation,str) or not limitation.strip():
+            raise InvalidAnswer('OUTPUT_ANSWER')
+        answer=limitation.strip()+'\n\n'+answer
     if len(answer)>20000:raise InvalidAnswer('OUTPUT_ANSWER')
     return answer

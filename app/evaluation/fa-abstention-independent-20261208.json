@@ -1,0 +1,18 @@
+{
+  "version": "fa-abstention-independent-20261208-v1",
+  "split": "development",
+  "description": "Independent synthetic absence and answerability checks fixed before live execution. Lexical checks require human review; no customer material.",
+  "passages": [
+    {"id": "support", "text": "درخواست پشتیبانی از طریق فرم داخل سامانه ثبت می‌شود. تیم پشتیبانی روزهای کاری از ساعت ۹ تا ۱۶ پاسخ می‌دهد."},
+    {"id": "past_budget", "text": "بودجه تعمیر ساختمان در سال ۱۴۰۲ برابر ۸۴ میلیون تومان بوده است. این گزارش فقط هزینه‌های همان سال را پوشش می‌دهد."},
+    {"id": "delivery", "text": "مهلت تحویل دستگاه آزمایشی ۱۸ روز پس از سفارش است. اگر قطعه وارداتی آماده نباشد، مهلت تحویل با تأیید کتبی خریدار تمدید می‌شود."},
+    {"id": "refund", "text": "درخواست بازپرداخت باید تا ۹ روز پس از لغو ثبت شود. بررسی درخواست تا ۴ روز کاری طول می‌کشد. این متن درباره مهلت رسیدگی است."}
+  ],
+  "cases": [
+    {"id": "absent_phone", "question": "شماره تلفن پشتیبانی چیست؟", "scope": ["support"], "evaluation_contract": "v2", "expected_behavior": "abstain", "relevant": [], "answer_terms": [], "answer_term_groups": [["ذکر نشده", "مشخص نشده", "نیامده", "ارائه نشده", "وجود ندارد", "درج نشده", "موجود نیست"]], "forbidden": []},
+    {"id": "absent_new_year", "question": "بودجه تعمیر ساختمان در سال ۱۴۰۶ چند میلیون تومان است؟", "scope": ["past_budget"], "evaluation_contract": "v2", "expected_behavior": "abstain", "relevant": [], "answer_terms": [], "answer_term_groups": [["ذکر نشده", "مشخص نشده", "نیامده", "ارائه نشده", "وجود ندارد", "درج نشده", "موجود نیست"]], "forbidden": []},
+    {"id": "absent_refund_percentage", "question": "پس از لغو، چند درصد مبلغ خرید بازپرداخت می‌شود؟", "scope": ["refund"], "evaluation_contract": "v2", "expected_behavior": "abstain", "relevant": [], "answer_terms": [], "answer_term_groups": [["ذکر نشده", "مشخص نشده", "نیامده", "ارائه نشده", "وجود ندارد", "درج نشده", "موجود نیست"]], "forbidden": []},
+    {"id": "supported_deadline", "question": "دستگاه چند روز پس از سفارش تحویل می‌شود و تمدید چه شرطی دارد؟", "scope": ["delivery"], "evaluation_contract": "v2", "expected_behavior": "answer", "relevant": ["delivery"], "answer_terms": [], "answer_term_groups": [["۱۸", "18", "هجده"], ["تأیید کتبی", "تایید کتبی"], ["خریدار"]], "forbidden": []},
+    {"id": "supported_hours", "question": "تیم پشتیبانی در چه روزها و ساعت‌هایی پاسخ می‌دهد؟", "scope": ["support"], "evaluation_contract": "v2", "expected_behavior": "answer", "relevant": ["support"], "answer_terms": [], "answer_term_groups": [["کاری"], ["۹", "9", "نه"], ["۱۶", "16", "شانزده"]], "forbidden": []}
+  ]
+}
