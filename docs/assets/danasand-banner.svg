@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="title desc">
+  <title id="title">Danasand — Your documents. Answers with evidence.</title>
+  <desc id="desc">A document connects to a source-backed answer card on a navy background with mint accents. A conceptual illustration, not an application screenshot.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101e32"/><stop offset="1" stop-color="#192d42"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#b6c8dc" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="1280" height="440" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="440" rx="24" fill="url(#grid)"/>
+  <circle cx="1200" cy="30" r="210" fill="#8fe0c3" opacity=".04"/>
+  <path d="M0 416H1280" stroke="#8fe0c3" stroke-opacity=".12"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="56" y="48" width="34" height="34" rx="9" fill="#93e4c5"/>
+    <path d="M66 57h7a8 8 0 0 1 0 16h-7z" fill="none" stroke="#122438" stroke-width="3"/>
+    <text x="104" y="73" font-size="23" font-weight="700" letter-spacing="3" fill="#f2f6fa">DANASAND</text>
+    <text x="56" y="153" font-size="16" letter-spacing="3" fill="#93e4c5">PERSIAN DOCUMENT AI</text>
+    <text x="52" y="218" font-size="54" font-weight="700" fill="#f6f7f5">Your documents.</text>
+    <text x="52" y="281" font-size="54" font-weight="700" fill="#f6f7f5">Answers with evidence.</text>
+    <text x="56" y="326" font-size="20" fill="#b7c5d5">Search · Ask · Summarize · Compare</text>
+    <text x="56" y="387" font-size="13" letter-spacing="2" fill="#8197ad">SELF-HOSTED / PERSIAN &amp; RTL / SOURCE REFERENCES</text>
+    <g transform="translate(786 58)">
+      <rect x="8" y="18" width="186" height="226" rx="16" fill="#071322" opacity=".45"/>
+      <rect width="186" height="226" rx="16" fill="#f3f2eb"/>
+      <rect x="22" y="24" width="44" height="7" rx="3" fill="#304d61"/>
+      <path d="M24 52h138M24 67h122" stroke="#b1bbc0" stroke-width="5" stroke-linecap="round"/>
+      <rect x="16" y="89" width="154" height="55" rx="7" fill="#c8ecdc"/>
+      <path d="M26 104h133M26 117h133M26 130h91" stroke="#52776b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M24 165h138M24 180h138M24 195h94" stroke="#b1bbc0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M188 115h45a18 18 0 0 1 18 18v38" fill="none" stroke="#93e4c5" stroke-width="2" stroke-dasharray="5 5"/>
+      <rect x="109" y="170" width="302" height="160" rx="17" fill="#0a1828" stroke="#4b6478"/>
+      <rect x="130" y="190" width="25" height="25" rx="7" fill="#f7ad8a"/>
+      <path d="M137 202h11m-5-5v10" stroke="#263747" stroke-width="2" stroke-linecap="round"/>
+      <text x="166" y="208" font-size="15" font-weight="700" fill="#eef4f7">FOLLOW THE SOURCE</text>
+      <path d="M131 236h250M131 250h230M131 264h176" stroke="#637c92" stroke-width="4" stroke-linecap="round"/>
+      <rect x="130" y="284" width="115" height="25" rx="12" fill="#24493f"/>
+      <text x="145" y="301" font-size="11" fill="#acf0d4">Source reference</text>
+      <text x="271" y="301" font-size="10" letter-spacing="1" fill="#8097ad">CONCEPT VIEW</text>
+    </g>
+  </g>
+</svg>
