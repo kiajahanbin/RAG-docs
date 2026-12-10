@@ -162,6 +162,84 @@ class ChatTransactionTests(VerticalSliceFixtures, TransactionTestCase):
         self.assertEqual(Message.objects.get().answer,result['answer'])
         self.assertEqual(Message.objects.get().status,'DONE')
 
+    def empty_provider(self, mutation=None):
+        result=self.provider(mutation)
+        result.choices[0].finish_reason='error'
+        result.choices[0].message.content=''
+        return result
+
+    @override_settings(AI_BUDGET_ENFORCEMENT=True,AI_TARIFFS={
+        'chat:test-model':{'currency':'USD','reservation_minor':80,
+                           'input_per_million':'2','output_per_million':'4'}})
+    def test_empty_response_recovers_once_with_separate_metering(self):
+        from app.billing.metering import metered_call
+        from app.core.models import Budget,LedgerEntry
+        budget=Budget.objects.create(organization=self.org,limit_minor=200,currency='USD')
+        client=MagicMock()
+        responses=iter([lambda:self.empty_provider(),lambda:self.provider()])
+        def respond(**kwargs):
+            result=next(responses)()
+            output=10000 if result.choices[0].message.content else 0
+            result.usage=SimpleNamespace(model_dump=lambda:{'prompt_tokens':10000,'completion_tokens':output})
+            return result
+        client.chat.completions.create.side_effect=respond
+        with patch('openai.OpenAI',return_value=client), patch('app.billing.metering.metered_call',wraps=metered_call) as meter:
+            result=ask(self.owner,self.org.pk,'summarize',[str(self.doc.pk)],summary=True)
+        self.assertEqual(result['answer'],'verified answer')
+        self.assertEqual(meter.call_count,2)
+        budget.refresh_from_db()
+        self.assertEqual((budget.spent_minor,budget.reserved_minor),(8,0))
+        self.assertEqual(LedgerEntry.objects.count(),2)
+        attempt=AIRequestAttempt.objects.get()
+        self.assertEqual(attempt.diagnostics['empty_response_recovery']['state'],'received')
+        self.assertFalse(attempt.diagnostics['empty_response_recovery']['second_response_empty'])
+
+    def test_filtered_response_is_not_retried_and_has_specific_diagnostic(self):
+        client=MagicMock()
+        def respond(**kwargs):
+            result=self.empty_provider()
+            result.choices[0].finish_reason='content_filter'
+            return result
+        client.chat.completions.create.side_effect=respond
+        with patch('openai.OpenAI',return_value=client):
+            with self.assertRaisesRegex(ChatError,'ارائه‌دهنده تولید این پاسخ را متوقف کرد'):
+                ask(self.owner,self.org.pk,'summarize',[str(self.doc.pk)],summary=True)
+        self.assertEqual(client.chat.completions.create.call_count,1)
+        self.assertEqual(AIRequestAttempt.objects.get().error_code,'OUTPUT_REFUSED')
+
+    def test_empty_response_recovery_is_bounded(self):
+        client=MagicMock()
+        client.chat.completions.create.side_effect=lambda **kw:self.empty_provider()
+        with patch('openai.OpenAI',return_value=client):
+            with self.assertRaises(ChatError):
+                ask(self.owner,self.org.pk,'summarize',[str(self.doc.pk)],summary=True)
+        self.assertEqual(client.chat.completions.create.call_count,2)
+        self.assertEqual(Message.objects.get().status,'INVALID_RESPONSE')
+
+    def test_source_revocation_prevents_empty_response_recovery(self):
+        client=MagicMock()
+        client.chat.completions.create.side_effect=lambda **kw:self.empty_provider('deny')
+        with patch('openai.OpenAI',return_value=client):
+            with self.assertRaises(ChatError):
+                ask(self.owner,self.org.pk,'summarize',[str(self.doc.pk)],summary=True)
+        self.assertEqual(client.chat.completions.create.call_count,1)
+        self.assertEqual(AIRequestAttempt.objects.get().diagnostics['empty_response_recovery']['state'],'failed')
+
+    def test_budget_rechecked_before_empty_response_recovery(self):
+        from app.billing.metering import metered_call,BudgetError
+        client=MagicMock()
+        client.chat.completions.create.side_effect=lambda **kw:self.empty_provider()
+        calls=[]
+        def metering(*args,**kwargs):
+            calls.append(1)
+            if len(calls)==2:raise BudgetError('budget exhausted')
+            return metered_call(*args,**kwargs)
+        with patch('openai.OpenAI',return_value=client), patch('app.billing.metering.metered_call',side_effect=metering):
+            with self.assertRaises(ChatError):
+                ask(self.owner,self.org.pk,'summarize',[str(self.doc.pk)],summary=True)
+        self.assertEqual(client.chat.completions.create.call_count,1)
+        self.assertEqual(AIRequestAttempt.objects.get().error_code,'BUDGET_BLOCKED')
+
     def provider(self,mutation=None,invalid=False):
         self.assertFalse(connection.in_atomic_block)
         def independent_connection():

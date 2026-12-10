@@ -2,6 +2,8 @@
 import json
 import re
 
+PROVIDER_REFUSAL_MESSAGE = 'ارائه‌دهنده تولید این پاسخ را متوقف کرد؛ پاسخ ساخته نشد و تلاش خودکار مجدد انجام نشد.'
+
 
 class InvalidAnswer(ValueError):
     def __init__(self, code):
@@ -14,6 +16,8 @@ def validate_answer(result, valid_ids, citation_documents=None, citation_aliases
     if not choices:
         raise InvalidAnswer('OUTPUT_NO_CHOICE')
     choice = choices[0]
+    if getattr(choice, 'finish_reason', None) == 'content_filter' or getattr(getattr(choice, 'message', None), 'refusal', None):
+        raise InvalidAnswer('OUTPUT_REFUSED')
     if getattr(choice, 'finish_reason', None) == 'length':
         raise InvalidAnswer('OUTPUT_TRUNCATED')
     if getattr(choice, 'finish_reason', None) not in (None, 'stop'):

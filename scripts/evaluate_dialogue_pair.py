@@ -42,7 +42,7 @@ report={'dataset_sha256':digest,'model':provider.remote_model,'connection_revisi
  'limits':['Synthetic development corpus; no independent human review','Finite repeated runs; model randomness and cache affect results',
  'Real ask/validation/long-summary path; synthetic local environment, not production acceptance','OCR cases evaluate handling of supplied extraction, not image recognition'],
  'source_hashes':{name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in
- ['app/chat/services.py','app/chat/dialogue.py','app/chat/long_summary.py','app/chat/provenance.py','app/chat/claim_contract.py','app/chat/output_contract.py','app/providers/routing.py','app/providers/chat_rerank.py','app/retrieval/evaluation.py','scripts/evaluate_dialogue_pair.py']},'results':[], 'provider_calls':[]}
+ ['app/chat/services.py','app/chat/dialogue.py','app/chat/long_summary.py','app/chat/provenance.py','app/chat/claim_contract.py','app/chat/output_contract.py','app/providers/routing.py','app/providers/response_recovery.py','app/providers/chat_rerank.py','app/retrieval/evaluation.py','scripts/evaluate_dialogue_pair.py']},'results':[], 'provider_calls':[]}
 def save():output.write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
 name='dialogue-eval-'+uuid.uuid4().hex
 user=get_user_model().objects.create_user(name)
@@ -81,6 +81,10 @@ try:
                 try:
                     import re
                     content=result.choices[0].message.content
+                    reason=getattr(result.choices[0],'finish_reason',None)
+                    entry['finish_reason']=reason if reason in (None,'stop','length','error','content_filter','tool_calls','function_call') else 'other'
+                    entry['empty_content']=content is None or isinstance(content,str) and not content.strip()
+                    entry['refusal_present']=bool(getattr(result.choices[0].message,'refusal',None))
                     fenced=re.fullmatch(r'\s*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```\s*',content,re.DOTALL)
                     body=json.loads(fenced.group(1) if fenced else content)
                     claims=body.get('claims')
@@ -148,7 +152,7 @@ try:
                 except Exception as exc:
                     row.update(error_type=type(exc).__name__)
                 row['seconds']=round(time.monotonic()-started,3)
-                row['attempts']=list(AIRequestAttempt.objects.filter(message__conversation__organization=org).exclude(pk__in=previous_attempts).values('status','error_code','usage'))
+                row['attempts']=list(AIRequestAttempt.objects.filter(message__conversation__organization=org).exclude(pk__in=previous_attempts).values('status','error_code','usage','diagnostics'))
                 report['results'].append(row);save()
                 print(json.dumps({'case':case['id'],'arm':arm,'pass':row.get('checks',{}).get('automatic_checks_passed',False),'error':row.get('error_type')}),flush=True)
     report['summary']={arm:{'cases':len(rows),'passes':sum(r.get('checks',{}).get('automatic_checks_passed',False) for r in rows),

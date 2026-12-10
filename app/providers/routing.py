@@ -104,7 +104,7 @@ def dispatch(user,org,operation,model,request,legacy,usage=lambda r:r.usage,guar
     raise unavailable()
 
 
-def chat_call(user,org,request,prepared=None):
+def chat_call(user,org,request,prepared=None,attempt_id=None):
     def legacy():
         from openai import OpenAI
         client=OpenAI(base_url=settings.AVALAI_BASE_URL,api_key=settings.AVALAI_API_KEY,timeout=settings.AI_TIMEOUT_SECONDS,max_retries=0)
@@ -116,7 +116,31 @@ def chat_call(user,org,request,prepared=None):
             from app.chat.long_summary import check_sources
             with database_context(org,user.pk,'document.query'):
                 check_sources(user,org,prepared)
-    return dispatch(user,org,'chat',request['model'],request,legacy,guard=guard)
+    # Guard the legacy route too. Each retry is a new metered call with a new
+    # budget reservation; transport failures are never retried here.
+    guard()
+    result=dispatch(user,org,'chat',request['model'],request,legacy,guard=guard)
+    from .response_recovery import empty_transient_response,recovery_details
+    if not empty_transient_response(result):
+        return result
+    def record(values):
+        if prepared is None:return
+        from app.core.models import AIRequestAttempt
+        from app.tenancy.context import database_context
+        with database_context(org,user.pk,'document.query'):
+            attempt=AIRequestAttempt.objects.select_for_update().get(pk=attempt_id or prepared['attempt'])
+            attempt.diagnostics={**attempt.diagnostics,'empty_response_recovery':values}
+            attempt.save(update_fields=['diagnostics'])
+    details={'limit':1,'first_response':recovery_details(result),'state':'pending'}
+    record(details)
+    try:
+        guard()
+        result=dispatch(user,org,'chat',request['model'],request,legacy,guard=guard)
+    except Exception:
+        record({**details,'state':'failed'})
+        raise
+    record({**details,'state':'received','second_response_empty':empty_transient_response(result)})
+    return result
 
 
 def embedding_call(user,org,texts,guard=None):

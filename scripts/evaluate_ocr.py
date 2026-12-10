@@ -83,6 +83,21 @@ def main():
         unseen=[row.replace('۸۰','۷۲').replace('۱۵','۴۸').replace('۱۲','۱۹') for row in table]
         variants.extend([('table_holdout',unseen,44,0,0,'black'),
                          ('table_holdout_degraded',unseen,50,.4,.4,'black')])
+    if '--independent-only' in sys.argv[2:]:
+        # Freeze new truth before OCR; do not tune thresholds after seeing output.
+        fresh = ['شرایط سفارش دستگاه آزمایشی',
+                 'مبلغ سفارش ۲۷۵۰۰۰۰ تومان است.',
+                 'مهلت تحویل ۲۷ روز پس از سفارش است.',
+                 'بدون تأیید کتبی خریدار تمدید مجاز نیست.',
+                 'نرخ خدمات ۲٫۵ درصد و تاریخ تحویل ۱۴۰۶/۰۳/۱۹ است.']
+        fresh_table = ['جدول سفارش قطعات آزمایشی', 'عنوان                         مقدار',
+                       'تعداد قطعه                 ۶۴ عدد',
+                       'مهلت تحویل                 ۲۷ روز', 'مدت ضمانت                  ۳۱ ماه']
+        variants = [('independent_clean',fresh,44,0,0,'black'),
+                    ('independent_skewed',fresh,44,1.3,.5,'black'),
+                    ('independent_faint',fresh,32,0,.7,'#999999'),
+                    ('independent_table',fresh_table,42,0,0,'black'),
+                    ('independent_table_degraded',fresh_table,50,.7,.5,'black')]
     for name, rows, font_size, rotation, blur, ink in variants:
         font = ImageFont.truetype(str(ROOT / 'app/static/fonts/Vazirmatn-Variable.ttf'), font_size)
         img = Image.new('RGB', (1800, 1400), 'white')
@@ -96,11 +111,16 @@ def main():
         img.close()
         truth = '\n'.join(rows)
         (folder / f'{name}.truth.txt').write_text(truth, encoding='utf-8')
+        from pypdf import PdfReader
+        document = PdfReader(path)
+        image_only = all(not (page.extract_text() or '').strip() and len(page.images)>0 for page in document.pages)
+        if not image_only:
+            raise RuntimeError('Raster OCR fixtures must have images and no text layer.')
         blocks = convert(path)
         actual = '\n'.join(block[1] for block in blocks)
         (folder / f'{name}.ocr.txt').write_text(actual, encoding='utf-8')
         cases.append({'case': name, 'font_size':font_size,'rotation':rotation,'blur':blur,'ink':ink,
-                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'image_only_pdf':bool(image_only),
                       'source_kinds': [b[2] for b in blocks], 'extraction': extraction_report(blocks),
                       **metrics(truth, actual)})
     import pytesseract

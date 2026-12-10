@@ -1,5 +1,7 @@
 # AI reliability and missing-information handling — 2026-12-09
 
+Follow-up: [bounded response recovery and raster OCR evaluation, December 11](response-recovery-ocr-20261211.md). The historical runs below remain unchanged.
+
 Status: after the account was funded, live verification of the final revision completed: **23/24 hybrid cases and 15/15 independent missing-information cases passed**. No transport timeout or claim-schema error occurred in these funded runs. One incomplete provider response was rejected, so complete answer-delivery reliability and production acceptance remain open. The earlier account-quota blocker is resolved; its interrupted runs remain documented below.
 
 ## Funded verification of the final revision

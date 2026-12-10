@@ -32,9 +32,15 @@ class AnswerValidationTests(SimpleTestCase):
         for content,code in cases:
             with self.subTest(code=code),self.assertRaisesRegex(InvalidAnswer,code):
                 validate_answer(self.result(content),{'a'})
-        for reason in ('content_filter','tool_calls'):
-            with self.assertRaisesRegex(InvalidAnswer,'OUTPUT_INCOMPLETE'):
+        for reason,code in (('content_filter','OUTPUT_REFUSED'),('tool_calls','OUTPUT_INCOMPLETE')):
+            with self.assertRaisesRegex(InvalidAnswer,code):
                 validate_answer(self.result('{"answer":"ok","citations":["a"]}',reason),{'a'})
+
+    def test_explicit_refusal_is_rejected_even_with_a_stop_reason(self):
+        result=self.result('{"answer":"ok","citations":["a"]}')
+        result.choices[0].message.refusal='private provider refusal'
+        with self.assertRaisesRegex(InvalidAnswer,'OUTPUT_REFUSED'):
+            validate_answer(result,{'a'})
 
     def result(self, content, reason='stop'):
         return SimpleNamespace(choices=[SimpleNamespace(

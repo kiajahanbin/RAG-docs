@@ -5,7 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 from app.core.models import AIRequestAttempt, Message, Organization, Chunk
 from app.tenancy.context import database_context
-from .response_validation import validate_answer, InvalidAnswer
+from .response_validation import validate_answer, InvalidAnswer, PROVIDER_REFUSAL_MESSAGE
 from .provenance import evidence_identity
 
 def expand_summary_citations(citations, notes):
@@ -121,7 +121,7 @@ def summarize_long(user, organization_id, prepared):
                     'stage_count': len(groups)+1, 'max_output_tokens': request['max_tokens']})
             from app.billing.metering import metered_call
             from app.providers.routing import chat_call
-            result=chat_call(user,organization_id,request,prepared=prepared)
+            result=chat_call(user,organization_id,request,prepared=prepared,attempt_id=active)
             with database_context(organization_id,user.pk,'document.query'):
                 AIRequestAttempt.objects.filter(pk=active).update(status='SUCCEEDED',
                     usage=result.usage.model_dump() if result.usage else {},
@@ -194,6 +194,8 @@ def summarize_long(user, organization_id, prepared):
             if not message.queue_payload or str(message.queue_payload.get('attempt'))==str(prepared['attempt']):
                 Message.objects.filter(pk=message.pk,status='PENDING').update(status='FAILED',answer='',citations=[])
         if isinstance(exc,ChatError): raise
+        if isinstance(exc,InvalidAnswer) and exc.code=='OUTPUT_REFUSED':
+            raise ChatError(PROVIDER_REFUSAL_MESSAGE) from None
         if isinstance(exc,BudgetError):
             raise ChatError(' '.join(exc.messages)) from None
         if isinstance(exc,APIStatusError) and exc.status_code==429:

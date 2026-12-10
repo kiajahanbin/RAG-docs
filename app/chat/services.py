@@ -8,7 +8,7 @@ from django.utils import timezone
 from app.authorization.services import can, membership
 from app.core.models import AIRequestAttempt, Conversation, Message, ProviderCapability, Organization
 from app.retrieval.services import search
-from app.chat.response_validation import InvalidAnswer, validate_answer
+from app.chat.response_validation import InvalidAnswer, validate_answer, PROVIDER_REFUSAL_MESSAGE
 from app.ingestion.quality import numeric_accuracy_unverified
 
 
@@ -203,6 +203,8 @@ def finish_answer(user, organization_id, prepared, result):
         attempt.save(update_fields=['error_code'])
         message.status = 'INVALID_RESPONSE'
         message.save(update_fields=['status'])
+        if exc.code == 'OUTPUT_REFUSED':
+            raise ChatError(PROVIDER_REFUSAL_MESSAGE)
         if exc.code == 'OUTPUT_TRUNCATED':
             raise ChatError('پاسخ مدل به سقف طول رسید و ناقص ماند. سؤال را محدودتر کنید یا نوع پاسخ کوتاه\u200cتری بخواهید؛ پاسخ ناقص نمایش داده نشد.')
         if exc.code == 'COMPARISON_MISSING_DOCUMENT':
